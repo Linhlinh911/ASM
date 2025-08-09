@@ -1,0 +1,99 @@
+﻿@page "/"
+@using AppView.Services
+@using AppDB.Models.DtoAndViewModels.AuthService.ViewModels
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IApiService ApiService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Trang chủ - Hệ thống Quản lý Đơn hàng</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="jumbotron bg-primary text-white p-4 rounded">
+                <h1 class="display-4">Chào mừng đến với Hệ thống Quản lý Đơn hàng</h1>
+                <p class="lead">Hệ thống quản lý đơn hàng hiệu quả và dễ sử dụng</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nếu bạn KHÔNG có component ToastDebug, hãy comment khối dưới -->
+    <div class="row mt-3">
+        <div class="col-12">
+         
+        </div>
+    </div>
+
+    <AuthorizeView>
+        <Authorized Context="auth">
+            @if (currentUser != null)
+            {
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Thông tin người dùng</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Tên đăng nhập:</strong> @currentUser.Username</p>
+                                        <p><strong>Họ và tên:</strong> @currentUser.FullName</p>
+                                        <p><strong>Email:</strong> @currentUser.Email</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Số điện thoại:</strong> @currentUser.Phone</p>
+                                        <p><strong>Địa chỉ:</strong> @currentUser.Address</p>
+                                        <p><strong>Vai trò:</strong> <span class="badge bg-info">@currentUser.RoleName</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="row mt-4">
+                <!-- các card Sản phẩm/Đơn hàng/Combo/Danh mục -->
+                <!-- ... nội dung của bạn ... -->
+            </div>
+
+            <AuthorizeView Roles="Admin,Staff">
+                <Authorized Context="adminAuth">
+                    <div class="row mt-4">
+                        <!-- các card Người dùng / Trạng thái (nội dung của bạn) -->
+                    </div>
+                </Authorized>
+            </AuthorizeView>
+        </Authorized>
+
+        <NotAuthorized>
+            <div class="row mt-4">
+                <div class="col-md-6 offset-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Bạn chưa đăng nhập</h5>
+                            <p class="card-text">Vui lòng đăng nhập để sử dụng đầy đủ tính năng của hệ thống.</p>
+                            <div class="d-grid gap-2 d-md-block">
+                                <a href="/login" class="btn btn-primary">Đăng nhập</a>
+                                <a href="/register" class="btn btn-outline-primary">Đăng ký</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+@code {
+    private UserInfo? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            currentUser = await UserService.GetCurrentUserAsync();
+        }
+    }
+}
